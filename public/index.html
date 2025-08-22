@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" integrity="sha384-mkQ3/7FUtcGyoppY6bz/PORYoGqOl7/aSUMn2ymDOJcapfS6PHqxhRTMh1RR0Q6+" crossorigin="anonymous"></script>
+</head>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #dbe4ee;
+    }
+
+    #app {
+        width: 400px;
+        background-color: #e9dcdc;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+    }
+
+    #app h1 {
+        text-align: center;
+        color: rgb(243, 132, 219);
+        padding: 20px ;
+        font-size: 24px;
+        border-bottom: 1px solid #ccc;
+        background-color: #fff;
+    }
+
+    #chat-window {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        border-bottom: 1px solid #ccc;
+        min-height: 300px;
+    }
+
+    #output {
+        margin-bottom: 10px;
+    }
+
+    #feedback {
+        color: #888;
+        font-style: italic;
+        margin-bottom: 5px;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        margin: 5px 0;
+        border-radius: 3px;
+        border:none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    textarea#message {
+        width: 100%;
+        padding: 8px 10px;
+        margin: 5px 0;
+        border-radius: 3px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        resize: none; /* Prevents user resizing */
+    }
+
+    button#send {
+        width: 100%;
+        padding: 15px;
+        background-color: rgb(243, 132, 219);
+        color: white;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 0 0 5px 5px;
+        transition: background-color 0.3s ease;
+    }
+
+    button#send:hover {
+        background-color: #0056b3;
+    }
+</style>
+<body>
+    <div id="app">
+        <h1> YS Chatter App</h1>
+        <div id="chat-window">
+            <div id="output"></div>
+            <div id="feedback"></div>
+        </div>
+        <input type="text" id="name" placeholder="Name">
+        <textarea id="message" placeholder="Message" rows="4"></textarea>
+        <!-- <input type="text" id="message" placeholder="Message"> -->
+        <button id="send">Send</button>
+    </div>
+
+
+
+    <script>
+        const socket = io("http://localhost:4000");
+        let output = document.getElementById("output");
+        let message = document.getElementById("message");
+        let name = document.getElementById("name");
+        let send = document.getElementById("send");
+        let feedback = document.getElementById("feedback");
+
+
+        send.addEventListener('click',()=>{
+            let data = {
+                name: name.value,
+                message: message.value
+            }
+            socket.emit('chat', data);
+        });
+
+        message.addEventListener('keypress',()=>{
+            socket.emit('typing', name.value);
+        });  
+
+        // listen event
+        socket.on('chat',(data)=>{
+            output.innerHTML += `<p><strong>${data.name}</strong> : ${data.message}</p>`;
+            name.value ="";
+            message.value="";
+            feedback.innerHTML ="";
+        });
+        
+        socket.on('typing',(name)=>{
+            feedback.innerHTML = `<p><em>${name}</em> is typing......</p>`;
+            setTimeout(()=>{
+                feedback.innerHTML = "";
+            },3000)
+        });
+
+    </script>
+</body>
+</html>
